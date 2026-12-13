@@ -1,0 +1,23 @@
+# Render Blueprint: бот работает long-polling, поэтому нужен Background Worker.
+# Web Service на бесплатном тарифе засыпает - для polling-бота это мертвые часы.
+services:
+  - type: worker
+    name: milya
+    runtime: python
+    region: frankfurt
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.bot
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.7"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ALLOWED_USER_IDS
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

@@ -839,11 +839,30 @@ async def on_caption_details(message: Message, state: FSMContext) -> None:
     await message.answer(caption)
 
 
+async def _start_health_server() -> None:
+    """HTTP-эндпоинт для Render Web Service: без открытого PORT сервис не поднимется."""
+    from aiohttp import web
+
+    async def health(_request: web.Request) -> web.Response:
+        return web.Response(text="Milya bot is alive")
+
+    app = web.Application()
+    app.router.add_get("/", health)
+    app.router.add_get("/health", health)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.getenv("PORT", "10000"))
+    await web.TCPSite(runner, "0.0.0.0", port).start()
+    log.info("health server listening on port %s", port)
+
+
 async def main() -> None:
     if not TOKEN:
         raise SystemExit("TELEGRAM_BOT_TOKEN is empty. Fill cake-photo-bot/.env first.")
     if not ALLOWED:
         raise SystemExit("ALLOWED_USER_IDS is empty. Add Telegram IDs to .env.")
+    if os.getenv("PORT"):
+        await _start_health_server()
     dp = Dispatcher()
     dp.include_router(router)
     bot = Bot(TOKEN)

@@ -1,13 +1,16 @@
-# Render Blueprint: бот работает long-polling, поэтому нужен Background Worker.
-# Web Service на бесплатном тарифе засыпает - для polling-бота это мертвые часы.
+# Render Blueprint: бесплатный Web Service + внешний пинг-монитор от засыпания.
+# Бот работает long-polling и параллельно держит HTTP health на PORT.
+# Бесплатный веб-сервис засыпает после ~15 минут без HTTP-запросов: внешний монитор
+# (например, UptimeRobot с интервалом 5 минут) пингует /health и не дает ему уснуть.
 services:
-  - type: worker
+  - type: web
     name: milya
     runtime: python
     region: frankfurt
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: python -m app.bot
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: "3.13.7"

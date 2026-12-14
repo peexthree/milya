@@ -19,25 +19,13 @@ MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
 ALLOWED_HOSTS = {"api.cloudflare.com"}
 ACCOUNT_ID_RE = re.compile(r"^[a-f0-9]{32}$")
 
-KEEP_EXACTLY = (
-    "Keep the cake and everything on it EXACTLY as in the original photo: "
-    "identical shape and proportions, the same cream color and texture, "
-    "every decoration in its original place. "
-    "CRITICAL: preserve any skewers, sticks, toppers and hanging photo garlands "
-    "inserted into the cake - they must stay upright, fully visible and unchanged. "
-    "Preserve any writing or text on the cake exactly: same letters, same positions, fully readable. "
-    "Decorations on the side of the cake stay on the side - never move them to the top. "
-    "Do not remove, add, move or redesign anything on or in the cake. "
-    "The cake stays upright with its top facing up - never rotate, tilt or lay the cake on its side."
-)
-
+# Короткий промпт: длинный список запретов с перечислением декора дистиллированная
+# модель Klein превращает в подсказки и додумывает лишнее (проверено на живых тортах).
 STRICT_INSTRUCTION = (
-    "Replace ONLY the background behind and below the cake stand with {scene}. "
-    "Keep the exact same camera angle, framing and orientation as the original photo. "
-    + KEEP_EXACTLY
-    + " Change nothing about the cake, its stand and its decorations at all - only the room, "
-    "wall and surface around them change. Same lighting direction as the original photo. "
-    "Photorealistic professional food photography."
+    "Replace only the background around the cake with {scene}. "
+    "Keep the cake exactly unchanged: same shape, orientation, colors and every "
+    "decoration in its original place. Do not add, remove, move or redesign anything "
+    "on the cake. Same camera angle as the original photo. Photorealistic."
 )
 
 

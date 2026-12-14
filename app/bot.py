@@ -25,7 +25,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 from dotenv import load_dotenv
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .backgrounds import make_background
 from .composite import (
@@ -645,7 +645,7 @@ async def on_photo(message: Message, bot: Bot, state: FSMContext) -> None:
         return
     file = await bot.get_file(message.photo[-1].file_id)
     buf = await bot.download_file(file.file_path)
-    image = Image.open(io.BytesIO(buf.read()))
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(buf.read())))
     if await state.get_state() == Flow.waiting_collage_second.state:
         await accept_second_for_collage(message.from_user.id, image, message, state)
         return
@@ -662,7 +662,7 @@ async def on_document(message: Message, bot: Bot, state: FSMContext) -> None:
         return
     file = await bot.get_file(message.document.file_id)
     buf = await bot.download_file(file.file_path)
-    image = Image.open(io.BytesIO(buf.read()))
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(buf.read())))
     if await state.get_state() == Flow.waiting_collage_second.state:
         await accept_second_for_collage(message.from_user.id, image, message, state)
         return

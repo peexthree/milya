@@ -1,13 +1,22 @@
 # Точный монтаж: настоящий торт с прозрачным слоем сажается на фон.
 # Торт генеративно НЕ перерисовывается, поэтому картинка на 100% соответствует изделию.
 
+import os
+
 from PIL import Image, ImageFilter, ImageEnhance
 
 
 def cut_out(image: Image.Image) -> Image.Image:
-    """Вырезать главный объект в RGBA с прозрачным фоном. rembg, бесплатно и локально."""
-    from rembg import remove
+    """Вырезать главный объект в RGBA с прозрачным фоном. rembg, бесплатно и локально.
 
+    Модель задается env REMBG_MODEL: по умолчанию тяжелая и качественная, для Render
+    free 512 МБ лучше легкая u2net - влезет в память инстанса при фолбэке.
+    """
+    from rembg import new_session, remove
+
+    model = os.getenv("REMBG_MODEL", "").strip()
+    if model:
+        return remove(image.convert("RGB"), session=new_session(model))
     return remove(image.convert("RGB"))
 
 
